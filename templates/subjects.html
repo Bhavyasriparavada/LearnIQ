@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <title>Choose a Subject | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <div class="dashboard-glow glow-left" aria-hidden="true"></div>
+    <div class="dashboard-glow glow-right" aria-hidden="true"></div>
+    <header class="dash-header">
+        <a class="dash-brand" href="{{ url_for('dashboard') }}" aria-label="LearnIQ dashboard">
+            <span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+        <nav class="dash-navigation" aria-label="Subject navigation"><a href="{{ url_for('dashboard') }}">Dashboard</a><a class="active" href="{{ url_for('subjects') }}" aria-current="page">Subjects</a><a href="{{ url_for('quiz_history') }}">My progress</a></nav>
+        <div class="dash-user"><span class="online-status"><i></i> SUBJECT MATRIX ONLINE</span><span class="user-avatar" aria-hidden="true">A</span></div>
+    </header>
+    <main class="dashboard-main learning-path-main">
+        <section class="learning-path-hero">
+            <div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> SELECT YOUR TRAINING SUBJECT</div>
+            <h1>Choose your <span>next mission.</span></h1>
+            <p>Choose a subject to start a diagnostic and track your progress across your learning missions.</p>
+        </section>
+        <section class="subject-grid" aria-label="Available subjects">
+            {% for subject in subjects %}
+            <article class="subject-card {% if subject.available %}subject-active{% endif %}">
+                <div class="subject-card-top"><span class="subject-code">{{ subject.short_name }}</span>{% if subject.available %}<span class="subject-status"><i></i> AVAILABLE</span>{% else %}<span class="subject-status subject-coming">COMING NEXT</span>{% endif %}</div>
+                <span class="subject-icon" aria-hidden="true">{% if subject.short_name == 'C PROGRAMMING' %}C{% elif subject.available %}⌁{% elif subject.short_name == 'PYTHON' %}P{% else %}∑{% endif %}</span>
+                <h2>{{ subject.name }}</h2>
+                <p>{{ subject.description }}</p>
+                {% if subject.available %}<a class="subject-action" href="{{ url_for('quiz', subject=subject.code) }}">START DIAGNOSTIC <span aria-hidden="true">→</span></a>{% else %}<button class="subject-unavailable" type="button" disabled>NOT CONFIGURED</button>{% endif %}
+            </article>
+            {% endfor %}
+        </section>
+        <footer class="dash-footer"><a href="{{ url_for('dashboard') }}">← Back to dashboard</a><span><i></i> TRAINING SUBJECTS</span><span>LEARNIQ / SUBJECT MATRIX</span></footer>
+    </main>
+    <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <title>Diagnostic Quiz | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body class="quiz-placeholder-page">
+    <main class="quiz-placeholder-card">
+        <a class="dash-brand" href="{{ url_for('home') }}" aria-label="LearnIQ home">
+            <span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+        <div class="quiz-placeholder-icon" aria-hidden="true">⌁</div>
+        <div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> DIAGNOSTIC PROTOCOL</div>
+        <h1>Your next mission<br><span>is being prepared.</span></h1>
+        <p>The diagnostic quiz is the next development phase. Your dashboard is ready, and this is where your first learning check-in will begin.</p>
+        <a class="start-quiz-button" href="{{ url_for('dashboard') }}">
+            <span class="quiz-button-icon" aria-hidden="true">←</span>
+            <span><strong>Return to dashboard</strong><small>YOUR LEARNING COMMAND CENTER</small></span>
+            <span class="quiz-button-arrow" aria-hidden="true">↗</span>
+        </a>
+        <span class="quiz-placeholder-code">LEARNIQ / PROTOCOL 02 / COMING NEXT</span>
+    </main>
+</body>
+</html>

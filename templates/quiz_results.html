@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="Your LearnIQ {{ result.subject }} diagnostic results and topic breakdown.">
+    <title>{{ result.subject }} Results | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body class="quiz-page results-page">
+    <header class="dash-header quiz-header">
+        <a class="dash-brand" href="{{ url_for('dashboard') }}" aria-label="Return to LearnIQ dashboard">
+            <span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+        <a class="quiz-exit" href="{{ url_for('dashboard') }}"><span aria-hidden="true">←</span> DASHBOARD</a>
+    </header>
+
+    <main class="results-main">
+        <section class="results-hero">
+            <div class="results-emblem" aria-hidden="true"><span>✦</span></div>
+            <div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> {% if result.mode in ['adaptive', 'focused'] %}PRACTICE COMPLETE{% else %}DIAGNOSTIC COMPLETE{% endif %} / {{ result.subject|upper }}</div>
+            <h1>Every answer is <span>useful insight.</span></h1>
+            <p>This is your starting snapshot, {{ result.student_name }}. Keep learning—your understanding can grow with every mission.</p>
+            <div class="score-panel">
+                <div class="score-number"><strong>{{ result.percent }}</strong><span>%</span></div>
+                <div class="score-detail"><span>YOUR {{ 'PRACTICE' if result.mode in ['adaptive', 'focused'] else 'DIAGNOSTIC' }} SCORE</span><strong>{{ result.score }} <small>correct out of {{ result.total }}</small></strong><div class="score-track"><i style="--score: {{ result.percent }}%"></i></div></div>
+                <div class="score-stamp">LEARNIQ<br><span>ASSESSMENT</span></div>
+            </div>
+            <div class="response-summary" aria-label="Quiz answer summary">
+                <article><span>QUESTIONS ATTEMPTED</span><strong>{{ result.total }}</strong></article>
+                <article><span>CORRECT</span><strong>{{ result.score }}</strong></article>
+                <article><span>INCORRECT</span><strong>{{ result.total - result.score }}</strong></article>
+                <article><span>OVERALL ACCURACY</span><strong>{{ result.percent }}%</strong></article>
+            </div>
+            <div class="attempt-progress-note">
+                <span class="attempt-progress-icon" aria-hidden="true">↗</span>
+                <span>{% if result.score_change is not none %}<strong>{% if result.score_change > 0 %}+{% endif %}{{ result.score_change }} percentage points</strong> since your previous {{ 'practice' if result.mode in ['adaptive', 'focused'] else 'diagnostic' }} attempt{% else %}<strong>Your first {{ 'practice' if result.mode in ['adaptive', 'focused'] else 'diagnostic' }} snapshot is in.</strong> More attempts will help show progress over time{% endif %} <small>ATTEMPT {{ result.attempt_number }} · {{ result.total_attempts }} TOTAL LEARNING SESSION{{ '' if result.total_attempts == 1 else 'S' }}</small></span>
+            </div>
+        </section>
+
+        {% if result.mode == 'adaptive' and result.selection_summary %}
+        <div class="adaptive-results-note"><span aria-hidden="true">⌁</span><p><strong>Your adaptive learning path</strong>{{ result.selection_summary }}</p></div>
+        {% endif %}
+
+        {% if result.mode == 'focused' and result.practice_summary %}
+        <section class="practice-update-panel" aria-labelledby="practice-update-title">
+            <div class="dash-eyebrow"><span class="section-index">↗</span> TOPIC MASTERY UPDATE</div>
+            <h2 id="practice-update-title">{{ result.practice_summary.topic }} performance</h2>
+            {% if result.practice_summary.has_comparison %}
+            <p>Across this topic, your recorded performance is now <strong>{{ result.practice_summary.current_correct }} / {{ result.practice_summary.current_total }} correct ({{ result.practice_summary.current_percent }}%)</strong>, compared with <strong>{{ result.practice_summary.previous_correct }} / {{ result.practice_summary.previous_total }} ({{ result.practice_summary.previous_percent }}%)</strong> before this session.</p>
+            <p class="practice-change practice-change-{{ result.practice_summary.status }}">{% if result.practice_summary.status == 'improved' %}Improved by {{ result.practice_summary.change }} percentage point{{ '' if result.practice_summary.change == 1 else 's' }} based on recorded answers.{% elif result.practice_summary.status == 'lower' %}The cumulative score is {{ -result.practice_summary.change }} percentage point{{ '' if result.practice_summary.change == -1 else 's' }} lower after this attempt; keep practising to build evidence.{% else %}The cumulative score is unchanged after this attempt.{% endif %}</p>
+            {% else %}
+            <p>This session added {{ result.practice_summary.practice_correct }} correct answer(s) out of {{ result.practice_summary.practice_total }} for {{ result.practice_summary.topic }}. Complete this topic in at least two earlier quiz attempts to unlock a reliable before-and-after comparison.</p>
+            {% endif %}
+            <a class="practice-update-link" href="{{ url_for('dashboard') }}#recommended">View updated mastery and recommendations <span aria-hidden="true">→</span></a>
+        </section>
+        {% endif %}
+
+        <section class="results-section" aria-labelledby="topic-results-title">
+            <div class="results-section-heading"><div class="dash-eyebrow"><span class="section-index">01</span> CONCEPT-BY-CONCEPT</div><h2 id="topic-results-title">Your performance report</h2><p>Topic bands use your answer patterns. Small samples are marked provisional, not treated as a final judgment.</p></div>
+            <div class="analysis-legend"><span><i class="legend-strong"></i> Strong · 75%+</span><span><i class="legend-average"></i> Developing · 50–74%</span><span><i class="legend-weak"></i> Review · below 50%</span><span><i class="legend-limited"></i> More evidence needed</span></div>
+            <div class="topic-results-grid">
+                {% for topic in analysis.topics %}
+                <article class="topic-result-card topic-{{ topic.band }}">
+                    <div class="topic-result-heading"><span>{{ topic.topic }}</span><strong>{% if topic.percent is not none %}{{ topic.correct }}<small> / {{ topic.total }}</small>{% else %}—{% endif %}</strong></div>
+                    {% if topic.percent is not none %}<div class="topic-result-track"><span data-progress="{{ topic.percent }}"></span></div>{% else %}<div class="topic-result-track track-empty"><span data-progress="0"></span></div>{% endif %}
+                    <div class="topic-result-caption"><span>{{ topic.label|upper }}{% if topic.confidence == 'provisional' %} · PROVISIONAL{% endif %}</span><span>{% if topic.percent is not none %}{{ topic.percent }}%{% else %}—{% endif %}</span></div>
+                    <p class="topic-evidence-note">{{ topic.evidence_note }}{% if topic.intermediate_total %} Includes {{ topic.intermediate_total }} intermediate question(s).{% endif %}</p>
+                </article>
+                {% endfor %}
+            </div>
+
+            <div class="analysis-bands">
+                <article class="analysis-band band-strong"><div class="band-heading"><span class="band-indicator"></span><h3>Strong concepts</h3></div>{% if analysis.strong_topics %}<ul>{% for topic in analysis.strong_topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% else %}<p>No topic has enough evidence to be called strong yet.</p>{% endif %}</article>
+                <article class="analysis-band band-average"><div class="band-heading"><span class="band-indicator"></span><h3>Developing concepts</h3></div>{% if analysis.average_topics %}<ul>{% for topic in analysis.average_topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% else %}<p>No topics currently fall in the developing range.</p>{% endif %}</article>
+                <article class="analysis-band band-weak"><div class="band-heading"><span class="band-indicator"></span><h3>Priority concepts</h3></div>{% if analysis.weak_topics %}<ul>{% for topic in analysis.weak_topics %}<li>{{ topic }}</li>{% endfor %}</ul>{% else %}<p>No topic is currently flagged for priority review.</p>{% endif %}</article>
+                {% if analysis.provisional_topics %}<article class="analysis-band band-limited"><div class="band-heading"><span class="band-indicator"></span><h3>Early signals · provisional</h3></div><p>{{ analysis.provisional_topics|join(', ') }}. These scores are useful practice signals, not firm conclusions.</p></article>{% endif %}
+                {% if analysis.insufficient_topics %}<article class="analysis-band band-limited"><div class="band-heading"><span class="band-indicator"></span><h3>More evidence needed</h3></div><p>{{ analysis.insufficient_topics|join(', ') }}. We avoid assigning a band until there are at least {{ analysis.min_topic_responses }} responses for a topic.</p></article>{% endif %}
+            </div>
+            <p class="analysis-confidence-note"><span aria-hidden="true">ⓘ</span> {{ analysis.confidence_note }} Intermediate answers count slightly more in the weighted band; the displayed percentage is the straightforward correct-answer rate.</p>
+        </section>
+
+        <section class="results-section" aria-labelledby="misconceptions-title">
+            <div class="results-section-heading"><div class="dash-eyebrow"><span class="section-index">02</span> ANSWER-PATTERN SIGNALS</div><h2 id="misconceptions-title">Frequently misunderstood concepts</h2><p>We look for specific distractor choices that point to the same idea. A single signal is only a clue; repeated signals are more useful evidence.</p></div>
+            {% if analysis.misconceptions %}
+            <div class="misconception-grid">
+                {% for misconception in analysis.misconceptions %}
+                <article class="misconception-card {% if misconception.recurring %}misconception-recurring{% endif %}">
+                    <div class="misconception-topline"><span>{{ misconception.topic }}</span><strong>{% if misconception.recurring %}REPEATED SIGNAL · {{ misconception.count }}{% else %}EARLY SIGNAL{% endif %}</strong></div>
+                    <h3>{{ misconception.description }}</h3>
+                    <p>{{ misconception.evidence }}. Selected answer pattern: {{ misconception.selected_answers|join(' · ') }}</p>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="analysis-empty-state"><span aria-hidden="true">✓</span><p>No tagged misconception pattern appeared in this attempt. That does not mean every concept is mastered—use the topic report and answer review to choose what to practice.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="results-section" aria-labelledby="recommendations-title">
+            <div class="results-section-heading"><div class="dash-eyebrow"><span class="section-index">03</span> YOUR NEXT LEARNING MOVES</div><h2 id="recommendations-title">Suggested topics to revise</h2><p>Suggestions come from missed answers, topic performance, difficulty, and evidence strength in this attempt.</p></div>
+            {% if analysis.recommendations %}
+            <div class="recommendation-list">
+                {% for recommendation in analysis.recommendations %}
+                <article class="recommendation-panel recommendation-{{ recommendation.kind }}"><span class="recommendation-icon" aria-hidden="true">{% if recommendation.kind == 'more-evidence' %}?{% elif recommendation.kind == 'misconception' %}⌁{% else %}↗{% endif %}</span><div><strong>{{ recommendation.title }}</strong><p>{{ recommendation.detail }}</p>{% if recommendation.practice_prompt %}<p class="recommendation-practice-prompt"><strong>Try this next:</strong> {{ recommendation.practice_prompt }}</p><a class="recommendation-practice-link" href="{{ url_for('quiz', subject='c-fundamentals' if result.subject == 'C Programming Fundamentals' else 'java-oop', topic=recommendation.topic) }}">PRACTISE {{ recommendation.topic|upper }} →</a>{% endif %}</div><span class="recommendation-topic">{{ recommendation.topic }}</span></article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="analysis-empty-state"><span aria-hidden="true">✦</span><p>No priority review recommendation from this attempt. Use the answer explanations to extend your understanding, then practice again to confirm your strengths.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="results-section answer-review-section" aria-labelledby="answer-review-title">
+            <div class="results-section-heading"><div class="dash-eyebrow"><span class="section-index">04</span> LEARN FROM EACH ANSWER</div><h2 id="answer-review-title">Answer review</h2><p>Review your choice, the correct answer when needed, and the explanation.</p></div>
+            <div class="answer-review-list">
+                {% for answer in result.answers %}
+                <article class="answer-review-card {% if answer.is_correct %}answer-correct{% else %}answer-incorrect{% endif %}">
+                    <div class="answer-review-top"><span class="review-number">{{ '%02d'|format(loop.index) }}</span><span class="review-topic">{{ answer.topic }}</span><span class="review-status">{% if answer.is_correct %}✓ CORRECT{% else %}↗ REVIEW{% endif %}</span></div>
+                    <h3>{{ answer.prompt }}</h3>
+                    <div class="review-answer-row"><span class="review-answer-label">YOUR ANSWER</span><p>{{ answer.selected_answer }}</p></div>
+                    {% if not answer.is_correct %}<div class="review-answer-row correct-answer-row"><span class="review-answer-label">CORRECT ANSWER</span><p>{{ answer.correct_answer }}</p></div>{% endif %}
+                    <p class="answer-explanation"><strong>WHY:</strong> {{ answer.explanation }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="results-actions">
+            {% if result.subject == 'Java Object-Oriented Programming' %}<a class="results-primary-action" href="{{ url_for('continue_learning', result_id=result.id) }}">CONTINUE LEARNING <span aria-hidden="true">→</span></a><a class="results-secondary-action" href="{{ url_for('learning_path_dashboard') }}">VIEW PERSONAL LEARNING PATH <span aria-hidden="true">⌁</span></a>{% else %}<a class="results-primary-action" href="{{ url_for('quiz', subject='c-fundamentals') }}">TAKE C DIAGNOSTIC AGAIN <span aria-hidden="true">→</span></a>{% endif %}
+            <a class="results-secondary-action" href="{{ url_for('quiz_history', subject='c-fundamentals' if result.subject == 'C Programming Fundamentals' else 'java-oop') }}">VIEW MY PROGRESS <span aria-hidden="true">↗</span></a><a class="results-secondary-action" href="{{ url_for('subjects') }}">CHOOSE ANOTHER SUBJECT <span aria-hidden="true">↗</span></a><a class="results-secondary-action" href="{{ url_for('dashboard') }}">Return to your dashboard <span aria-hidden="true">⌂</span></a>
+        </div>
+        <p class="results-id">RESULT ID · {{ result.id[:10]|upper }} &nbsp; / &nbsp; A LEARNING SNAPSHOT, NOT A FINAL SCORE</p>
+    </main>
+    <script src="{{ url_for('static', filename='quiz.js') }}" defer></script>
+</body>
+</html>

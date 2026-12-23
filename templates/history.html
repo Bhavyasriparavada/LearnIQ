@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <title>My Progress | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <div class="dashboard-glow glow-left" aria-hidden="true"></div>
+    <div class="dashboard-glow glow-right" aria-hidden="true"></div>
+    <header class="dash-header">
+        <a class="dash-brand" href="{{ url_for('dashboard') }}" aria-label="LearnIQ dashboard"><span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span><span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span></a>
+        <nav class="dash-navigation" aria-label="Progress navigation"><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('learning_path_dashboard') }}">Study path</a><a class="active" href="{{ url_for('quiz_history') }}" aria-current="page">My progress</a></nav>
+        <div class="dash-user"><span class="online-status"><i></i> PROGRESS RECORD ONLINE</span><span class="user-avatar" aria-hidden="true">A</span></div>
+    </header>
+    <main class="dashboard-main learning-path-main">
+        <section class="learning-path-hero"><div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> SUBJECT-SPECIFIC LEARNING HISTORY</div><h1>{{ selected_subject }} <span>progress.</span></h1><p>Attempts, averages, and topic accuracy below are kept separate for this subject. Open an attempt to review its detailed report.</p></section>
+
+        <nav class="history-subject-tabs" aria-label="Choose subject progress">
+            <a class="{% if selected_subject_code == 'java-oop' %}active{% endif %}" href="{{ url_for('quiz_history', subject='java-oop') }}">Java OOP</a>
+            <a class="{% if selected_subject_code == 'c-fundamentals' %}active{% endif %}" href="{{ url_for('quiz_history', subject='c-fundamentals') }}">C Programming</a>
+        </nav>
+
+        <section class="history-summary-grid" aria-label="Progress summary">
+            <article><span>QUIZZES ATTEMPTED</span><strong>{{ progress_summary.quizzes_completed }}</strong><small>Saved learning sessions</small></article>
+            <article><span>LATEST SCORE</span><strong>{{ progress_summary.latest_score }}<small>%</small></strong><small>Most recent performance</small></article>
+            <article><span>AVERAGE PERFORMANCE</span><strong>{{ progress_summary.average_performance }}<small>%</small></strong><small>Across {{ selected_subject }}</small></article>
+            <article><span>CURRENT LEVEL</span><strong class="history-level-name">{{ progress_summary.level_name }}</strong><small>{{ progress_summary.level }}</small></article>
+        </section>
+
+        <section class="history-content-grid">
+            <article class="history-topic-panel"><div class="database-panel-heading"><strong>{{ selected_subject|upper }} · TOPIC-WISE PERFORMANCE</strong><span>{{ progress_summary.topic_progress|length }} TRACKED</span></div>{% if progress_summary.topic_progress %}{% for topic in progress_summary.topic_progress %}<div class="database-topic-row topic-db-{{ topic.band }}"><div><strong>{{ topic.topic }}</strong><span>{{ topic.correct }} / {{ topic.total }} correct{% if topic.confidence == 'insufficient' %} · MORE EVIDENCE{% elif topic.confidence == 'provisional' %} · PROVISIONAL{% endif %}</span></div><div class="database-topic-track"><span data-progress="{{ topic.percent }}"></span></div><b>{{ topic.percent }}%</b></div>{% endfor %}{% else %}<p class="database-empty-state">No {{ selected_subject }} quiz attempts have been saved yet.</p>{% endif %}</article>
+            <article class="history-attempt-panel"><div class="database-panel-heading"><strong>ALL SUBJECT ATTEMPTS</strong><span>{{ all_history|length }} SAVED</span></div>{% if all_history %}{% for attempt in all_history %}<a class="database-attempt-row history-attempt-row" href="{{ url_for('quiz_results', result_id=attempt.id) }}"><span class="attempt-mode">{{ attempt.subject|replace(' Programming', '')|upper }}</span><span class="attempt-detail"><strong>{{ attempt.percent }}%</strong><small>{{ attempt.score }} of {{ attempt.total }} correct · {{ attempt.mode|upper }}</small></span><time>{{ attempt.created_at }}</time><span class="attempt-open" aria-hidden="true">→</span></a>{% endfor %}{% else %}<p class="database-empty-state">Your quiz history will appear after your first completed diagnostic.</p>{% endif %}</article>
+        </section>
+
+        <div class="results-actions"><a class="results-primary-action" href="{{ url_for('subjects') }}">CHOOSE A SUBJECT <span aria-hidden="true">→</span></a>{% if history and history[0].subject == 'Java Object-Oriented Programming' %}<a class="results-secondary-action" href="{{ url_for('continue_learning', result_id=history[0].id) }}">CONTINUE ADAPTIVE LEARNING <span aria-hidden="true">↗</span></a>{% endif %}<a class="results-secondary-action" href="{{ url_for('dashboard') }}">RETURN TO DASHBOARD <span aria-hidden="true">⌂</span></a></div>
+        <footer class="dash-footer"><a href="{{ url_for('dashboard') }}">← Back to dashboard</a><span><i></i> SAVED ON THIS DEVICE</span><span>LEARNIQ / QUIZ HISTORY</span></footer>
+    </main>
+    <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="Your LearnIQ student dashboard: progress, learning missions, and recent activity.">
+    <title>Student Dashboard | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <div class="dashboard-glow glow-left" aria-hidden="true"></div>
+    <div class="dashboard-glow glow-right" aria-hidden="true"></div>
+
+    <header class="dash-header">
+        <a class="dash-brand" href="{{ url_for('home') }}" aria-label="LearnIQ home">
+            <span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+        <button class="dash-menu-toggle" type="button" aria-label="Open dashboard navigation" aria-expanded="false" aria-controls="dash-navigation">
+            <span></span><span></span>
+        </button>
+        <nav class="dash-navigation" id="dash-navigation" aria-label="Dashboard navigation">
+            <a class="active" href="#overview" aria-current="page">Overview</a>
+            <a href="{{ url_for('subjects') }}">Subjects</a>
+            <a href="{{ url_for('learning_path_dashboard') }}">Study path</a>
+            <a href="#recommended">Recommended for you</a>
+            <a href="#resources">Resource hub</a>
+            <a href="#missions">My missions</a>
+            <a href="{{ url_for('quiz_history') }}">My progress</a>
+            <a href="#activity">Activity</a>
+        </nav>
+        <div class="dash-user">
+            <span class="online-status"><i></i> SYSTEM ONLINE</span>
+            <span class="user-avatar" aria-hidden="true">{{ student.name[0] }}</span>
+            <span class="user-name">{{ student.name }} <span aria-hidden="true">⌄</span></span>
+        </div>
+    </header>
+
+    <main class="dashboard-main" id="overview">
+        <section class="welcome-row">
+            <div class="welcome-copy">
+                <div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> YOUR LEARNING COMMAND CENTER</div>
+                <h1>Welcome back, <span>{{ student.name }}.</span></h1>
+                <p>Your next breakthrough is closer than you think. Ready to keep your momentum going?</p>
+            </div>
+            <a class="start-quiz-button" href="{{ url_for('subjects') }}">
+                <span class="quiz-button-icon" aria-hidden="true">＋</span>
+                <span><strong>Choose a subject</strong><small>START YOUR NEXT DIAGNOSTIC</small></span>
+                <span class="quiz-button-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="path-shortcut" href="{{ url_for('learning_path_dashboard') }}"><span aria-hidden="true">⌁</span> CONTINUE LEARNING</a>
+        </section>
+
+        <section class="learning-path-preview" id="learning-path" aria-labelledby="learning-path-title">
+            <div class="section-title-row">
+                <div><div class="dash-eyebrow"><span class="section-index">02</span> JARVIS STUDY PLAN</div><h2 id="learning-path-title">Your personalised learning path</h2></div>
+                <a class="section-link" href="{{ url_for('learning_path_dashboard') }}">Open full study path <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="path-preview-panel">
+                <div class="path-preview-summary">
+                    <div class="path-progress-ring" role="img" aria-label="{{ learning_path.progress_percent }} percent of activities completed" style="--progress: {{ learning_path.progress_percent }}%"><strong>{{ learning_path.progress_percent }}<small>%</small></strong></div>
+                    <div><span class="path-kicker">{{ learning_path.completed_count }} COMPLETE · {{ learning_path.pending_count }} PENDING</span><h3>{% if learning_path.has_history %}Built from your recent quiz answers{% else %}Your first study mission{% endif %}</h3><p>{{ learning_path.selection_summary }}</p></div>
+                    <a class="path-open-button" href="{{ url_for('learning_path_dashboard') }}">VIEW LEARNING PATH <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="path-topic-chips" aria-label="Topic recommendations">
+                    {% for topic in learning_path.topics[:4] %}<span class="path-topic-chip topic-chip-{{ topic.band }}"><i></i>{{ topic.topic }} <small>{{ topic.status_label }}</small></span>{% endfor %}
+                </div>
+                <div class="path-mini-steps">
+                    {% for step in learning_path.steps[:3] %}<div class="path-mini-step {% if step.completed %}is-complete{% endif %}"><span>{{ '✓' if step.completed else '%02d'|format(loop.index) }}</span><strong>{{ step.title }}</strong></div>{% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="recommended-section" id="recommended" aria-labelledby="recommended-title">
+            <div class="section-title-row">
+                <div><div class="dash-eyebrow"><span class="section-index">04</span> BASED ON YOUR QUIZ HISTORY</div><h2 id="recommended-title">Recommended for You</h2></div>
+                <a class="section-link" href="#resources">Browse all resources <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="recommendation-subject-grid">
+                <section class="recommendation-subject-panel" aria-labelledby="java-recommendations-title">
+                    <div class="database-panel-heading"><strong id="java-recommendations-title">JAVA OOP RECOMMENDATIONS</strong><span>BASED ON JAVA ATTEMPTS</span></div>
+                    {% if java_resource_recommendations['items'] %}
+                    <div class="recommendation-card-grid">
+                        {% for resource in java_resource_recommendations['items'] %}
+                        <article class="resource-card recommendation-card">
+                            <div class="resource-card-topline"><span class="resource-subject-tag">{{ resource.subject }}</span><span class="resource-type-tag">{{ resource.difficulty }} · {{ resource.type }}</span></div>
+                            <span class="resource-topic">{{ resource.topic }}</span>
+                            <h3>{{ resource.title }}</h3>
+                            <p>{{ resource.description }}</p>
+                            <p class="recommendation-reason">{{ resource.reason }}</p>
+                            <div class="recommendation-evidence">{{ resource.topic_percent }}% across {{ resource.topic_attempts }} attempts</div>
+                            <div class="recommendation-actions"><a class="practice-concept-button" href="{{ url_for('quiz', subject=resource.subject_code, topic=resource.topic_key) }}">Practice This Concept <span aria-hidden="true">→</span></a><a class="resource-open-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a></div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% elif java_resource_recommendations.has_sufficient_data %}
+                    <p class="recommendation-empty-state">Your Java history has enough attempts, but there are no curated resources matched to those topics yet. Browse the full collection below.</p>
+                    {% else %}
+                    <p class="recommendation-empty-state">Complete questions on the same Java topic in at least two quiz attempts. LearnIQ will use that topic history to suggest a helpful resource here.</p>
+                    {% endif %}
+                </section>
+                <section class="recommendation-subject-panel" aria-labelledby="c-recommendations-title">
+                    <div class="database-panel-heading"><strong id="c-recommendations-title">C PROGRAMMING RECOMMENDATIONS</strong><span>BASED ON C ATTEMPTS</span></div>
+                    {% if c_resource_recommendations['items'] %}
+                    <div class="recommendation-card-grid">
+                        {% for resource in c_resource_recommendations['items'] %}
+                        <article class="resource-card recommendation-card">
+                            <div class="resource-card-topline"><span class="resource-subject-tag">{{ resource.subject }}</span><span class="resource-type-tag">{{ resource.difficulty }} · {{ resource.type }}</span></div>
+                            <span class="resource-topic">{{ resource.topic }}</span>
+                            <h3>{{ resource.title }}</h3>
+                            <p>{{ resource.description }}</p>
+                            <p class="recommendation-reason">{{ resource.reason }}</p>
+                            <div class="recommendation-evidence">{{ resource.topic_percent }}% across {{ resource.topic_attempts }} attempts</div>
+                            <div class="recommendation-actions"><a class="practice-concept-button" href="{{ url_for('quiz', subject=resource.subject_code, topic=resource.topic_key) }}">Practice This Concept <span aria-hidden="true">→</span></a><a class="resource-open-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a></div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% elif c_resource_recommendations.has_sufficient_data %}
+                    <p class="recommendation-empty-state">Your C history has enough attempts, but there are no curated resources matched to those topics yet. Browse the full collection below.</p>
+                    {% else %}
+                    <p class="recommendation-empty-state">Complete questions on the same C topic in at least two quiz attempts. LearnIQ will use that topic history to suggest a helpful resource here.</p>
+                    {% endif %}
+                </section>
+            </div>
+        </section>
+
+        <section class="resource-hub-section" id="resources" aria-labelledby="resource-hub-title">
+            <div class="section-title-row">
+                <div><div class="dash-eyebrow"><span class="section-index">04</span> CURATED LEARNING LIBRARY</div><h2 id="resource-hub-title">Smart Resource Hub</h2></div>
+                <span class="period-chip"><i></i> {{ resource_collection|length }} VERIFIED LINKS</span>
+            </div>
+            <p class="resource-hub-intro">Explore trusted lessons for your C and Java topics. Filter the collection to find the right next read or practice session.</p>
+            <div class="resource-filter-panel" aria-label="Filter learning resources">
+                <label class="resource-search-label" for="resource-search">SEARCH TOPICS OR TITLES
+                    <input id="resource-search" type="search" placeholder="Try “arrays” or “inheritance”" autocomplete="off">
+                </label>
+                <label for="resource-subject-filter">SUBJECT
+                    <select id="resource-subject-filter">
+                        <option value="all">All subjects</option>
+                        <option value="c-fundamentals">C Programming</option>
+                        <option value="java-oop">Java OOP</option>
+                    </select>
+                </label>
+                <label for="resource-type-filter">RESOURCE TYPE
+                    <select id="resource-type-filter">
+                        <option value="all">All types</option>
+                        <option value="interactive tutorial">Interactive tutorial</option>
+                        <option value="official guide">Official guide</option>
+                        <option value="language reference">Language reference</option>
+                    </select>
+                </label>
+                <label for="resource-difficulty-filter">DIFFICULTY
+                    <select id="resource-difficulty-filter">
+                        <option value="all">All levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </label>
+            </div>
+            <p class="resource-result-count" id="resource-result-count" aria-live="polite">{{ resource_collection|length }} resources</p>
+            <div class="resource-grid" id="resource-grid">
+                {% for resource in resource_collection %}
+                <article class="resource-card" data-subject="{{ resource.subject_code }}" data-type="{{ resource.type|lower }}" data-difficulty="{{ resource.difficulty|lower }}" data-search="{{ (resource.title ~ ' ' ~ resource.topic ~ ' ' ~ resource.description ~ ' ' ~ resource.source ~ ' ' ~ resource.relevance_tags|join(' '))|lower }}">
+                    <div class="resource-card-topline"><span class="resource-subject-tag">{{ resource.subject }}</span><span class="resource-type-tag">{{ resource.type }}</span></div>
+                    <span class="resource-topic">{{ resource.topic }}</span>
+                    <h3>{{ resource.title }}</h3>
+                    <p>{{ resource.description }}</p>
+                    <div class="resource-card-footer"><span class="resource-difficulty difficulty-{{ resource.difficulty|lower }}">{{ resource.difficulty }}</span><span class="resource-source">{{ resource.source }}</span></div>
+                    <a class="resource-open-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a>
+                </article>
+                {% endfor %}
+                <p class="resource-empty-state" id="resource-empty-state" hidden>No resources match those filters. Try changing your search or selections.</p>
+            </div>
+            <p class="resource-hub-note">Oracle’s Java Tutorials identify their examples as JDK 8-era material and link to Dev.java for newer releases.</p>
+        </section>
+
+        <section class="database-progress-section" aria-labelledby="database-progress-title">
+            <div class="section-title-row">
+                <div><div class="dash-eyebrow"><span class="section-index">03</span> SAVED STUDENT DATA</div><h2 id="database-progress-title">Topic progress and learning history</h2></div>
+                <span class="period-chip"><i></i> PERSISTENT RECORD</span>
+            </div>
+            <div class="database-progress-grid">
+                <article class="database-topic-panel">
+                    <div class="database-panel-heading"><strong>JAVA OOP · TOPIC PERFORMANCE</strong><span>{{ progress_summary.topic_progress|length }} TRACKED</span></div>
+                    {% if progress_summary.topic_progress %}
+                    {% for topic in progress_summary.topic_progress %}
+                    <div class="database-topic-row topic-db-{{ topic.band }}">
+                        <div><strong>{{ topic.topic }}</strong><span>{{ topic.correct }} / {{ topic.total }} correct{% if topic.confidence == 'insufficient' %} · MORE EVIDENCE{% elif topic.confidence == 'provisional' %} · PROVISIONAL{% endif %}</span></div>
+                        <div class="database-topic-track"><span data-progress="{{ topic.percent }}"></span></div>
+                        <b>{{ topic.percent }}%</b>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="database-empty-state">Complete a diagnostic quiz to begin your topic progress record.</p>
+                    {% endif %}
+                </article>
+                <article class="database-history-panel">
+                    <div class="database-panel-heading"><strong>JAVA OOP · ATTEMPTS</strong><span>{{ progress_summary.quizzes_completed }} TOTAL</span></div>
+                    {% if progress_summary.recent_activity %}
+                    {% for attempt in progress_summary.recent_activity %}
+                    <a class="database-attempt-row" href="{{ url_for('quiz_results', result_id=attempt.id) }}">
+                        <span class="attempt-mode">{{ attempt.mode|upper }}</span>
+                        <span class="attempt-detail"><strong>{{ attempt.percent }}%</strong><small>{{ attempt.score }} of {{ attempt.total }} correct</small></span>
+                        <time>{{ attempt.created_at }}</time>
+                        <span class="attempt-open" aria-hidden="true">→</span>
+                    </a>
+                    {% endfor %}
+                    {% else %}
+                    <p class="database-empty-state">No previous attempts are stored yet.</p>
+                    {% endif %}
+                </article>
+                <article class="database-topic-panel subject-progress-panel">
+                    <div class="database-panel-heading"><strong>C PROGRAMMING · PROGRESS</strong><span>{{ c_progress.quizzes_completed }} ATTEMPTS</span></div>
+                    {% if c_progress.history %}
+                    <div class="subject-progress-summary"><span>AVERAGE SCORE</span><strong>{{ c_progress.average_performance }}%</strong><span>LATEST {{ c_progress.latest_score }}%</span></div>
+                    {% for topic in c_progress.topic_progress %}
+                    <div class="database-topic-row topic-db-{{ topic.band }}">
+                        <div><strong>{{ topic.topic }}</strong><span>{{ topic.correct }} / {{ topic.total }} correct{% if topic.confidence == 'insufficient' %} · MORE EVIDENCE{% elif topic.confidence == 'provisional' %} · PROVISIONAL{% endif %}</span></div>
+                        <div class="database-topic-track"><span data-progress="{{ topic.percent }}"></span></div>
+                        <b>{{ topic.percent }}%</b>
+                    </div>
+                    {% endfor %}
+                    <a class="subject-progress-link" href="{{ url_for('quiz_history', subject='c-fundamentals') }}">VIEW C PROGRESS →</a>
+                    {% else %}
+                    <p class="database-empty-state">No C attempts yet. Start the C Fundamentals diagnostic to build a separate progress record.</p>
+                    <a class="subject-progress-link" href="{{ url_for('quiz', subject='c-fundamentals') }}">START C DIAGNOSTIC →</a>
+                    {% endif %}
+                </article>
+            </div>
+        </section>
+
+        <section class="progress-overview" aria-labelledby="progress-title">
+            <div class="section-title-row">
+                <div><div class="dash-eyebrow"><span class="section-index">01</span> YOUR PROGRESS</div><h2 id="progress-title">Learning overview</h2></div>
+                <span class="period-chip"><i></i> THIS WEEK</span>
+            </div>
+
+            <div class="overview-grid">
+                <article class="progress-card overall-card">
+                    <div class="card-label-row"><span class="card-label">OVERALL PROGRESS</span><span class="tiny-info" title="Your progress across learning missions">i</span></div>
+                    <div class="overall-content">
+                        <div class="progress-ring" role="img" aria-label="{{ student.overall_progress }} percent overall learning progress" style="--progress: {{ student.overall_progress }}%">
+                            <div><strong>{{ student.overall_progress }}<small>%</small></strong><span>COMPLETE</span></div>
+                        </div>
+                        <div class="overall-copy"><strong>You're building<br>real momentum.</strong><span>Keep showing up. Your effort is adding up.</span><div class="weekly-goal"><span class="goal-dots" aria-hidden="true">{% for _ in range(student.weekly_goal) %}<i class="{% if loop.index <= student.weekly_completed %}done{% endif %}"></i>{% endfor %}</span><small>{{ student.weekly_completed }} of {{ student.weekly_goal }} weekly goals</small></div></div>
+                    </div>
+                    <div class="card-corner-mark" aria-hidden="true">LQ / 01</div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-icon icon-blue" aria-hidden="true">▤</div><span class="metric-trend">↗ &nbsp; ON TRACK</span>
+                    <span class="metric-label">QUIZZES COMPLETED</span><strong class="metric-value">{{ student.quizzes_completed }}<small> quizzes</small></strong>
+                    <span class="metric-foot">One step at a time.</span>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon icon-cyan" aria-hidden="true">◉</div><span class="metric-trend">↗ &nbsp; +6% THIS MONTH</span>
+                    <span class="metric-label">AVERAGE QUIZ SCORE</span><strong class="metric-value">{{ student.average_score }}<small>%</small></strong>
+                    <span class="metric-foot">Your understanding is growing.</span>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-icon icon-violet" aria-hidden="true">✦</div><span class="metric-trend trend-neutral">PERSONAL BEST</span>
+                    <span class="metric-label">TOPICS MASTERED</span><strong class="metric-value">{{ student.topics_mastered }}<small> topics</small></strong>
+                    <span class="metric-foot">Knowledge worth keeping.</span>
+                </article>
+                <article class="level-card">
+                    <div class="level-head"><span class="card-label">CURRENT LEARNING LEVEL</span><span class="level-badge">✦ {{ student.level }}</span></div>
+                    <strong class="level-name">{{ student.level_name }}</strong>
+                    <p>Every mission brings a new perspective.</p>
+                    <div class="level-progress-label"><span>LEVEL PROGRESS</span><span>{{ student.level_progress }}%</span></div>
+                    <div class="level-track"><span data-progress="{{ student.level_progress }}"></span></div>
+                    <span class="level-next">{{ 100 - student.level_progress }}% TO THE NEXT LEVEL</span>
+                    <span class="level-decoration" aria-hidden="true">✳</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="missions-section" id="missions" aria-labelledby="missions-title">
+            <div class="section-title-row">
+                <div><div class="dash-eyebrow"><span class="section-index">02</span> YOUR ACTIVE LEARNING PATH</div><h2 id="missions-title">Learning missions</h2></div>
+                <a class="section-link" href="{{ url_for('learning_path_dashboard') }}">View all missions <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="mission-grid">
+                {% for mission in missions %}
+                <article class="mission-card mission-{{ mission.tone }}">
+                    <div class="mission-topline"><span class="subject-tag">{{ mission.subject }}</span><span class="mission-status {% if mission.progress == 100 %}status-done{% endif %}"><i></i>{{ mission.label }}</span></div>
+                    <div class="mission-symbol" aria-hidden="true">{% if loop.index == 1 %}⌘{% elif loop.index == 2 %}⌁{% else %}◈{% endif %}</div>
+                    <h3>{{ mission.title }}</h3>
+                    <p>{{ mission.description }}</p>
+                    <div class="mission-progress-copy"><span>MISSION PROGRESS</span><strong>{{ mission.progress }}%</strong></div>
+                    <div class="mission-track"><span data-progress="{{ mission.progress }}"></span></div>
+                    {% if mission.progress == 100 %}
+                    <a class="mission-action" href="{{ url_for('quiz_history') }}">Review progress <span aria-hidden="true">→</span></a>
+                    {% else %}
+                    <a class="mission-action" href="{{ learning_path.continue_url }}">Continue mission <span aria-hidden="true">→</span></a>
+                    {% endif %}
+                </article>
+                {% else %}
+                <article class="path-empty-card"><strong>No missions completed yet</strong><span>Take your diagnostic to create a learning plan from your answers.</span><a href="{{ url_for('quiz') }}">START DIAGNOSTIC →</a></article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="activity-section" id="activity" aria-labelledby="activity-title">
+            <div class="section-title-row activity-heading">
+                <div><div class="dash-eyebrow"><span class="section-index">03</span> SMALL WINS, BIG MOMENTUM</div><h2 id="activity-title">Recent activity</h2></div>
+                <span class="activity-live"><i></i> LIVE LEARNING LOG</span>
+            </div>
+            <div class="activity-panel">
+                {% for item in activity %}
+                <article class="activity-item">
+                    <span class="activity-icon activity-{{ item.tone }}" aria-hidden="true">{{ item.icon }}</span>
+                    <div class="activity-description"><strong>{{ item.title }}</strong><span>{{ item.detail }}</span></div>
+                    <span class="activity-time">{{ item.time }}</span>
+                    <span class="activity-score">{{ item.score }}</span>
+                </article>
+                {% else %}<p class="activity-empty">Your learning activity will appear here after your first quiz.</p>{% endfor %}
+                {% for completed in progress_summary.recent_completed %}
+                <article class="activity-item completed-task-row">
+                    <span class="activity-icon activity-green" aria-hidden="true">✓</span>
+                    <div class="activity-description"><strong>Learning activity completed</strong><span>{{ completed.task_id }}</span></div>
+                    <span class="activity-time">{{ completed.completed_at }}</span>
+                    <span class="activity-score">DONE</span>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <footer class="dash-footer"><a href="{{ url_for('home') }}">← Back to LearnIQ home</a><span><i></i> PERSONAL LEARNING DATA</span><span>LEARNIQ / STUDENT DASHBOARD</span></footer>
+    </main>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</body>
+</html>

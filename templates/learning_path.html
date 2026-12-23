@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="A personalized Java OOP study path built from your LearnIQ quiz results.">
+    <title>Your Learning Path | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <div class="dashboard-glow glow-left" aria-hidden="true"></div>
+    <div class="dashboard-glow glow-right" aria-hidden="true"></div>
+    <header class="dash-header">
+        <a class="dash-brand" href="{{ url_for('dashboard') }}" aria-label="LearnIQ dashboard">
+            <span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+        <nav class="dash-navigation path-page-nav" aria-label="Learning path navigation"><a href="{{ url_for('dashboard') }}">Dashboard</a><a class="active" href="#study-path" aria-current="page">Study path</a></nav>
+        <div class="dash-user"><span class="online-status"><i></i> JARVIS LEARNING MODE</span><span class="user-avatar" aria-hidden="true">{{ student_name[0] }}</span><span class="user-name">{{ student_name }}</span></div>
+    </header>
+
+    <main class="dashboard-main learning-path-main" id="study-path">
+        <section class="learning-path-hero">
+            <div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> PERSONALIZED TRAINING SEQUENCE</div>
+            <h1>Your next steps, <span>{{ student_name }}.</span></h1>
+            <p>{{ learning_path.selection_summary }} Each completed activity is saved and your plan refreshes after every quiz.</p>
+            <div class="learning-path-hero-actions">
+                <a class="path-open-button" href="{{ learning_path.continue_url }}">{% if learning_path.has_history %}CONTINUE LEARNING{% else %}START DIAGNOSTIC{% endif %} <span aria-hidden="true">→</span></a>
+                <a class="path-secondary-link" href="{{ url_for('dashboard') }}">← BACK TO DASHBOARD</a>
+            </div>
+        </section>
+
+        <section class="path-status-panel" aria-label="Learning path progress">
+            <div class="path-status-copy"><span class="path-kicker">MISSION PROGRESS</span><strong>{{ learning_path.progress_percent }}%</strong><span>{{ learning_path.completed_count }} completed · {{ learning_path.pending_count }} pending</span></div>
+            <div class="path-large-track" role="img" aria-label="{{ learning_path.progress_percent }} percent of learning activities completed"><span data-progress="{{ learning_path.progress_percent }}"></span></div>
+            <p>{{ learning_path.confidence_note }}</p>
+        </section>
+
+        <section class="path-topic-section" aria-labelledby="topic-map-title">
+            <div class="section-title-row"><div><div class="dash-eyebrow"><span class="section-index">01</span> PERFORMANCE INTELLIGENCE</div><h2 id="topic-map-title">Topic recommendations</h2></div><span class="path-kicker">{% if learning_path.has_history %}BASED ON {{ learning_path.attempts_used }} RECENT ATTEMPT{{ '' if learning_path.attempts_used == 1 else 'S' }}{% else %}AWAITING FIRST QUIZ{% endif %}</span></div>
+            <div class="path-topic-grid">
+                {% for topic in learning_path.topics %}
+                <article class="path-topic-card topic-card-{{ topic.band }}">
+                    <div class="path-topic-card-head"><span class="path-topic-status"><i></i>{{ topic.status_label }}</span>{% if topic.weighted_percent is not none %}<strong>{{ topic.weighted_percent }}<small>%</small></strong>{% else %}<strong>—</strong>{% endif %}</div>
+                    <h3>{{ topic.topic }}</h3>
+                    <p class="path-topic-concept">{{ topic.concept }}</p>
+                    <div class="path-topic-track"><span data-progress="{{ topic.weighted_percent or 0 }}"></span></div>
+                    <p>{{ topic.recommendation }}</p>
+                    <details><summary>Concept refresher</summary><p>{{ topic.explanation }}</p></details>
+                    {% if topic.total %}<small class="topic-evidence-count">{{ topic.correct }} of {{ topic.total }} recent answers correct · {{ topic.confidence }} evidence</small>{% else %}<small class="topic-evidence-count">No quiz answers recorded for this topic yet.</small>{% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="study-timeline-section" aria-labelledby="timeline-title">
+            <div class="section-title-row"><div><div class="dash-eyebrow"><span class="section-index">02</span> YOUR ORDERED STUDY PATH</div><h2 id="timeline-title">From foundations to reassessment</h2></div><span class="path-kicker">{{ learning_path.completed_count }} / {{ learning_path.steps|length }} ACTIVITIES DONE</span></div>
+            <div class="study-timeline">
+                {% for step in learning_path.steps %}
+                <article class="study-step {% if step.completed %}step-complete{% endif %}">
+                    <div class="study-step-marker"><span>{% if step.completed %}✓{% else %}{{ '%02d'|format(loop.index) }}{% endif %}</span></div>
+                    <div class="study-step-card">
+                        <div class="study-step-heading"><div><span class="study-step-kind">{{ step.kind|replace('-', ' ')|upper }}{% if step.topic %} · {{ step.topic|upper }}{% endif %}</span><h3>{{ step.title }}</h3></div><span class="study-step-state">{% if step.completed %}COMPLETED{% else %}PENDING{% endif %}</span></div>
+                        <p>{{ step.description }}</p>
+                        {% if step.practice_questions %}
+                        <div class="suggested-questions"><span>ADAPTIVE PRACTICE PICKS</span>{% for question in step.practice_questions %}<p><b>{{ question.difficulty }}</b> · {{ question.prompt }}</p>{% endfor %}</div>
+                        {% endif %}
+                        <div class="study-step-actions">
+                            {% if step.kind == 'diagnostic' %}<a class="study-action-link" href="{{ url_for('quiz') }}">Take diagnostic <span aria-hidden="true">→</span></a>
+                            {% elif step.kind == 'adaptive' %}<a class="study-action-link" href="{{ learning_path.continue_url }}">Start adaptive practice <span aria-hidden="true">→</span></a>
+                            {% elif step.kind == 'practice' %}<a class="study-action-link" href="{{ learning_path.continue_url }}">Open adaptive questions <span aria-hidden="true">→</span></a>
+                            {% endif %}
+                            {% if step.kind != 'diagnostic' %}
+                            <form method="post" action="{{ url_for('complete_learning_task', task_id=step.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ completion_token }}">
+                                <button class="task-complete-button" type="submit" {% if step.completed %}disabled{% endif %}>{% if step.completed %}COMPLETED ✓{% else %}MARK AS COMPLETE{% endif %}</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <footer class="dash-footer"><a href="{{ url_for('dashboard') }}">← Back to dashboard</a><span><i></i> YOUR PROGRESS IS SAVED</span><span>LEARNIQ / STUDY PATH</span></footer>
+    </main>
+    <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="LearnIQ is a personalised learning initiative built to help every student find their next breakthrough.">
+    <title>LearnIQ | The Avengers Initiative</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="site-header" id="top">
+        <a class="brand" href="#top" aria-label="LearnIQ home">
+            <span class="brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation">
+            <span></span><span></span>
+        </button>
+
+        <nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
+            <a href="#top">Home</a>
+            <a href="{{ url_for('subjects') }}">Subjects</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('quiz_history') }}">My progress</a>
+        </nav>
+
+        <a class="header-link" href="{{ url_for('dashboard') }}">Enter LearnIQ <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+        <section class="hero page-shell" aria-labelledby="hero-title">
+            <div class="hero-copy reveal">
+                <div class="eyebrow"><span class="signal-dot"></span> A NEW KIND OF LEARNING INITIATIVE</div>
+                <h1 id="hero-title">Every mind has<br>a <span class="gradient-text">next level.</span></h1>
+                <p class="hero-description">A more personal way to learn. LearnIQ helps students uncover what they know, understand what they don’t, and take the next step with confidence.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="{{ url_for('dashboard') }}">Enter LearnIQ <span aria-hidden="true">→</span></a>
+                    <a class="button button-quiet" href="{{ url_for('subjects') }}"><span class="play-icon" aria-hidden="true">▶</span> Choose a subject</a>
+                </div>
+                <div class="hero-note"><span class="note-line"></span> BUILT AROUND YOU. POWERED BY CURIOSITY.</div>
+            </div>
+
+            <div class="hero-visual reveal" aria-label="LearnIQ learning intelligence interface preview">
+                <div class="orbit orbit-outer" aria-hidden="true"></div>
+                <div class="orbit orbit-inner" aria-hidden="true"></div>
+                <div class="visual-crosshair crosshair-top" aria-hidden="true"></div>
+                <div class="visual-crosshair crosshair-bottom" aria-hidden="true"></div>
+                <div class="hud-card">
+                    <div class="hud-topline"><span><i class="signal-dot"></i> LEARNING INTELLIGENCE</span><span class="mono">LQ / 01</span></div>
+                    <div class="hud-center">
+                        <div class="core-rings" aria-hidden="true"><div class="core-glow"></div><span class="core-star">✳</span></div>
+                        <span class="core-caption">YOUR POTENTIAL, IN FOCUS</span>
+                    </div>
+                    <div class="hud-readout">
+                        <div><span class="readout-label">LEARNING PATH</span><strong>Personalised</strong></div>
+                        <div class="readout-status"><span class="signal-dot"></span> READY TO ADAPT</div>
+                    </div>
+                    <div class="hud-bottomline"><span>INSIGHT ENGINE</span><span class="equalizer" aria-label="Active"><i></i><i></i><i></i><i></i><i></i></span></div>
+                </div>
+                <div class="float-tag tag-top"><span class="tag-icon">↗</span><span><small>YOUR PACE</small><strong>Always personal</strong></span></div>
+                <div class="float-tag tag-bottom"><span class="tag-icon tag-icon-cyan">◎</span><span><small>YOUR PROGRESS</small><strong>Clearly in view</strong></span></div>
+                <div class="visual-index mono">FIG. 01 <span>—</span> LEARNING, REIMAGINED</div>
+            </div>
+            <div class="scroll-cue" aria-hidden="true"><span></span> SCROLL TO EXPLORE</div>
+        </section>
+
+        <section class="capabilities section-shell" id="capabilities" aria-labelledby="capabilities-title">
+            <div class="section-heading reveal">
+                <div>
+                    <div class="eyebrow"><span class="eyebrow-number">01</span> THE INITIATIVE</div>
+                    <h2 id="capabilities-title">Learning that <span class="gradient-text">gets you.</span></h2>
+                </div>
+                <p>Not another one-size-fits-all lesson. A thoughtful learning companion that meets you where you are and helps you move forward.</p>
+            </div>
+
+            <div class="capability-grid">
+                <article class="capability-card reveal">
+                    <div class="card-top"><span class="card-icon icon-blue" aria-hidden="true">⌕</span><span class="card-index mono">CAP / 01</span></div>
+                    <h3>Find your starting point</h3>
+                    <p>Discover what already makes sense and where a little more attention can make all the difference.</p>
+                    <div class="card-foot"><span class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>INSIGHT, NOT GUESSWORK</span></div>
+                </article>
+                <article class="capability-card reveal">
+                    <div class="card-top"><span class="card-icon icon-cyan" aria-hidden="true">⌁</span><span class="card-index mono">CAP / 02</span></div>
+                    <h3>Make the next step yours</h3>
+                    <p>Get a learning path shaped by your answers, your pace, and the concepts you’re working to master.</p>
+                    <div class="card-foot"><span class="path-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>ADAPTS AS YOU LEARN</span></div>
+                </article>
+                <article class="capability-card reveal">
+                    <div class="card-top"><span class="card-icon icon-violet" aria-hidden="true">◷</span><span class="card-index mono">CAP / 03</span></div>
+                    <h3>See how far you’ve come</h3>
+                    <p>Turn small wins into lasting momentum with a clear view of your progress and growing confidence.</p>
+                    <div class="card-foot"><span class="progress-line" aria-hidden="true"><i></i></span><span>PROGRESS THAT ADDS UP</span></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="protocol section-shell" id="protocol" aria-labelledby="protocol-title">
+            <div class="protocol-panel reveal">
+                <div class="protocol-copy">
+                    <div class="eyebrow"><span class="eyebrow-number">02</span> THE LEARNIQ APPROACH</div>
+                    <h2 id="protocol-title">A little insight.<br><span class="gradient-text">A lot of possibility.</span></h2>
+                    <p>Learning is a journey, not a score. LearnIQ is being built to make that journey more focused, more encouraging, and uniquely yours.</p>
+                    <a class="text-link" href="#top">Back to the beginning <span aria-hidden="true">↑</span></a>
+                </div>
+                <div class="protocol-steps" aria-label="The LearnIQ learning cycle">
+                    <div class="protocol-step"><span class="step-number">01</span><span class="step-mark">◎</span><div><strong>Understand</strong><small>See what you know today.</small></div><span class="step-arrow">↗</span></div>
+                    <div class="step-connector" aria-hidden="true"></div>
+                    <div class="protocol-step"><span class="step-number">02</span><span class="step-mark">⌁</span><div><strong>Personalise</strong><small>Focus on what comes next.</small></div><span class="step-arrow">↗</span></div>
+                    <div class="step-connector" aria-hidden="true"></div>
+                    <div class="protocol-step"><span class="step-number">03</span><span class="step-mark">↗</span><div><strong>Grow</strong><small>Build progress that lasts.</small></div><span class="step-arrow">✦</span></div>
+                </div>
+                <span class="panel-decoration" aria-hidden="true">LQ</span>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="footer-brand" href="#top">LEARNIQ <span> / THE AVENGERS INITIATIVE</span></a>
+        <span class="footer-status"><i class="signal-dot"></i> INITIATIVE ONLINE</span>
+        <span class="footer-copy">© <span id="current-year"></span> LEARNIQ. BUILT FOR WHAT’S NEXT.</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>

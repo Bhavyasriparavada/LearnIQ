@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b12">
+    <meta name="description" content="Take your LearnIQ {{ quiz_title }} diagnostic quiz.">
+    <title>{{ quiz_title }} Diagnostic | LearnIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css') }}">
+</head>
+<body class="quiz-page{% if quiz_mode == 'adaptive' %} adaptive-practice-page{% elif quiz_mode == 'focused' %} focused-practice-page{% endif %}">
+    <header class="dash-header quiz-header">
+        <a class="dash-brand" href="{{ url_for('dashboard') }}" aria-label="Return to LearnIQ dashboard">
+            <span class="dash-brand-mark" aria-hidden="true">L<span>i</span></span>
+            <span class="dash-brand-copy"><strong>LEARNIQ</strong><small>THE AVENGERS INITIATIVE</small></span>
+        </a>
+        <a class="quiz-exit" href="{{ url_for('dashboard') }}"><span aria-hidden="true">←</span> EXIT {{ 'PRACTICE' if quiz_mode in ['adaptive', 'focused'] else 'DIAGNOSTIC' }}</a>
+    </header>
+
+    <main class="quiz-main">
+        <div class="quiz-heading">
+            <div class="dash-eyebrow"><span class="dash-eyebrow-line"></span> LEARNING INTELLIGENCE / {% if quiz_mode == 'adaptive' %}ADAPTIVE PRACTICE{% elif quiz_mode == 'focused' %}TOPIC PRACTICE{% else %}DIAGNOSTIC 01{% endif %}</div>
+            <h1>{{ quiz_title }}</h1>
+            <p>{{ quiz_description }}</p>
+        </div>
+
+        <section class="quiz-shell" aria-labelledby="question-title">
+            {% if quiz_mode in ['adaptive', 'focused'] %}
+            <div class="adaptive-session-note"><span class="adaptive-session-icon" aria-hidden="true">⌁</span><div><strong>Why this set?</strong><p>{{ selection_summary }}</p></div></div>
+            {% endif %}
+            <div class="quiz-shell-top">
+                <div class="quiz-count"><span class="quiz-count-label">QUESTION</span><strong id="question-number">01</strong><span class="quiz-count-total">/ <span id="quiz-total">{{ '%02d'|format(total) }}</span></span></div>
+                <div class="quiz-topic"><span class="topic-indicator"></span><span id="question-topic">Loading topic</span></div>
+                <span class="quiz-difficulty" id="question-difficulty">BEGINNER</span>
+            </div>
+            <div class="quiz-progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="{{ total }}" aria-valuenow="1"><span id="quiz-progress-fill"></span></div>
+
+            <form id="diagnostic-form" action="{{ url_for('submit_quiz') }}" method="post" novalidate>
+                <input type="hidden" name="quiz_token" value="{{ quiz_token }}">
+                <input type="hidden" id="answers-field" name="answers" value="">
+                <div class="question-content" aria-live="polite">
+                    <h2 id="question-title" tabindex="-1"></h2>
+                    {% if quiz_mode in ['adaptive', 'focused'] %}<p class="question-selection-reason" id="question-selection-reason"></p>{% endif %}
+                    <p class="question-hint">SELECT ONE ANSWER</p>
+                    <fieldset class="answer-options" id="answer-options">
+                        <legend class="visually-hidden">Choose one answer</legend>
+                    </fieldset>
+                    <section class="answer-feedback" id="answer-feedback" aria-live="polite" aria-atomic="true" hidden>
+                        <strong id="feedback-status"></strong>
+                        <p id="feedback-answer"></p>
+                        <p id="feedback-explanation"></p>
+                        <p id="feedback-tip" class="feedback-tip" hidden></p>
+                    </section>
+                </div>
+                <div class="quiz-validation" id="quiz-validation" role="alert" aria-live="assertive"></div>
+                <div class="quiz-controls">
+                    <button class="quiz-back-button" id="previous-button" type="button" disabled><span aria-hidden="true">←</span> Previous</button>
+                    <span class="quiz-save-note"><i></i> YOUR ANSWERS ARE SAVED AS YOU GO</span>
+                    <button class="quiz-next-button" id="next-button" type="button" disabled>Next question <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+        </section>
+        <p class="quiz-footnote"><span id="quiz-total-footnote">{{ total }}</span> QUESTIONS <span>·</span> TOPIC-FOCUSED SEQUENCING <span>·</span> YOUR PACE, YOUR PROGRESS</p>
+    </main>
+
+    <script id="quiz-questions" type="application/json">{{ questions|tojson }}</script>
+    <script src="{{ url_for('static', filename='quiz.js') }}" defer></script>
+</body>
+</html>
